@@ -1,4 +1,4 @@
-# mcp-skills-demo
+# healthcare-mcp
 
 A small MCP server that publishes skills for a fictional healthcare platform  over MCP (the `io.modelcontextprotocol/skills` extension, SEP-2640). It exists so you can try `postman mcp skills ...` on a server you control, including a server whose content does not match its manifest.
 

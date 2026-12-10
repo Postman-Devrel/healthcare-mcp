@@ -1,5 +1,5 @@
 {
-  "name": "mcp-skills-demo",
+  "name": "healthcare-mcp",
   "version": "0.1.0",
   "private": true,
   "description": "Demo MCP server that publishes skills (Skills over MCP, SEP-2640). No dependencies.",
