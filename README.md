@@ -1,15 +1,15 @@
 # mcp-skills-demo
 
-A small MCP server that publishes API-review skills over MCP (the `io.modelcontextprotocol/skills` extension, SEP-2640). It exists so you can try `postman mcp skills ...` on a server you control, including a server whose content does not match its manifest.
+A small MCP server that publishes skills for a fictional healthcare platform of small services over MCP (the `io.modelcontextprotocol/skills` extension, SEP-2640). It exists so you can try `postman mcp skills ...` on a server you control, including a server whose content does not match its manifest.
 
-Python 3, standard library only. No install step. It listens on `127.0.0.1` only.
+Node.js 18 or later, no dependencies, no `npm install`. It listens on `127.0.0.1` only.
 
 ## Run it
 
 ```bash
-python3 server.py                 # http://127.0.0.1:3000/mcp
-python3 server.py --port 4000     # another port
-python3 server.py --sse           # answer as text/event-stream instead of JSON
+node server.js                 # http://127.0.0.1:3000/mcp
+node server.js --port 4000     # another port
+node server.js --sse           # answer as text/event-stream instead of JSON
 ```
 
 Every JSON-RPC method the client sends is logged to stderr.
@@ -19,17 +19,17 @@ Every JSON-RPC method the client sends is logged to stderr.
 ```bash
 postman mcp inspect --url http://127.0.0.1:3000/mcp
 postman mcp skills list --url http://127.0.0.1:3000/mcp
-postman mcp skills verify openapi-review --url http://127.0.0.1:3000/mcp
-postman mcp skills read openapi-review references/checklist.md --url http://127.0.0.1:3000/mcp
+postman mcp skills verify service-change-impact --url http://127.0.0.1:3000/mcp
+postman mcp skills read service-change-impact references/service-map.md --url http://127.0.0.1:3000/mcp
 ```
 
 ## The three skills
 
 | Skill | Files | Listed in `skills/list` |
 |-------|-------|-------------------------|
-| `openapi-review` | `SKILL.md`, `references/checklist.md`, `templates/review-report.md` | yes |
-| `api-changelog` | `SKILL.md` | yes |
-| `release-checklist` | `SKILL.md` | **no**. Reachable with `skills/get` on `skill://release-checklist/SKILL.md`, and named in the server `instructions` |
+| `service-change-impact` | `SKILL.md`, `references/service-map.md`, `templates/impact-note.md` | yes |
+| `local-dev-rules` | `SKILL.md` | yes |
+| `production-safety` | `SKILL.md` | **no**. Reachable with `skills/get` on `skill://production-safety/SKILL.md`, and named in the server `instructions` |
 
 The manifest (SHA-256 digest and size per file) is computed at startup from the files in `skills/`.
 
@@ -37,13 +37,13 @@ The manifest (SHA-256 digest and size per file) is computed at startup from the 
 
 ```bash
 # The manifest keeps the original digest, resources/read serves a modified file.
-python3 server.py --tamper openapi-review/references/checklist.md
+node server.js --tamper service-change-impact/references/service-map.md
 # Same, but the file keeps its size, so only the digest differs.
-python3 server.py --tamper openapi-review/references/checklist.md --tamper-same-size
+node server.js --tamper service-change-impact/references/service-map.md --tamper-same-size
 # Tamper with SKILL.md: verify stops there and reads nothing else.
-python3 server.py --tamper openapi-review/SKILL.md
-# Two skills named api-changelog (skills/ and skills-extra/acme/): the CLI exits 7 on the bare name.
-python3 server.py --duplicate-name
+node server.js --tamper service-change-impact/SKILL.md
+# Two skills named local-dev-rules (skills/ and skills-extra/legacy/): the CLI exits 7 on the bare name.
+node server.js --duplicate-name
 ```
 
 The tampered copy is the original plus a line starting with `TAMPERED:`. It is harmless and easy to spot.
