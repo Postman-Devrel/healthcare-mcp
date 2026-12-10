@@ -1,6 +1,6 @@
 # mcp-skills-demo
 
-A small MCP server that publishes skills for a fictional healthcare platform of small services over MCP (the `io.modelcontextprotocol/skills` extension, SEP-2640). It exists so you can try `postman mcp skills ...` on a server you control, including a server whose content does not match its manifest.
+A small MCP server that publishes skills for a fictional healthcare platform  over MCP (the `io.modelcontextprotocol/skills` extension, SEP-2640). It exists so you can try `postman mcp skills ...` on a server you control, including a server whose content does not match its manifest.
 
 Node.js 18 or later, no dependencies, no `npm install`. It listens on `127.0.0.1` only.
 
@@ -19,17 +19,17 @@ Every JSON-RPC method the client sends is logged to stderr.
 ```bash
 postman mcp inspect --url http://127.0.0.1:3000/mcp
 postman mcp skills list --url http://127.0.0.1:3000/mcp
-postman mcp skills verify service-change-impact --url http://127.0.0.1:3000/mcp
-postman mcp skills read service-change-impact references/service-map.md --url http://127.0.0.1:3000/mcp
+postman mcp skills verify appointment-management --url http://127.0.0.1:3000/mcp
+postman mcp skills read appointment-management references/appointment-lifecycle.md --url http://127.0.0.1:3000/mcp
 ```
 
 ## The three skills
 
 | Skill | Files | Listed in `skills/list` |
 |-------|-------|-------------------------|
-| `service-change-impact` | `SKILL.md`, `references/service-map.md`, `templates/impact-note.md` | yes |
-| `local-dev-rules` | `SKILL.md` | yes |
-| `production-safety` | `SKILL.md` | **no**. Reachable with `skills/get` on `skill://production-safety/SKILL.md`, and named in the server `instructions` |
+| `appointment-management` | `SKILL.md`, `references/appointment-lifecycle.md`, `templates/appointment-confirmation.md` | yes |
+| `claim-denial-follow-up` | `SKILL.md` | yes |
+| `patient-privacy` | `SKILL.md` | **no**. Reachable with `skills/get` on `skill://patient-privacy/SKILL.md`, and named in the server `instructions` |
 
 The manifest (SHA-256 digest and size per file) is computed at startup from the files in `skills/`.
 
@@ -37,12 +37,12 @@ The manifest (SHA-256 digest and size per file) is computed at startup from the 
 
 ```bash
 # The manifest keeps the original digest, resources/read serves a modified file.
-node server.js --tamper service-change-impact/references/service-map.md
+node server.js --tamper appointment-management/references/appointment-lifecycle.md
 # Same, but the file keeps its size, so only the digest differs.
-node server.js --tamper service-change-impact/references/service-map.md --tamper-same-size
+node server.js --tamper appointment-management/references/appointment-lifecycle.md --tamper-same-size
 # Tamper with SKILL.md: verify stops there and reads nothing else.
-node server.js --tamper service-change-impact/SKILL.md
-# Two skills named local-dev-rules (skills/ and skills-extra/legacy/): the CLI exits 7 on the bare name.
+node server.js --tamper appointment-management/SKILL.md
+# Two skills named appointment-management (skills/ and skills-extra/legacy/): the CLI exits 7 on the bare name.
 node server.js --duplicate-name
 ```
 

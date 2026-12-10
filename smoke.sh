@@ -6,7 +6,7 @@ set -u
 cd "$(dirname "$0")"
 PORT="${PORT:-3917}"
 URL="http://127.0.0.1:$PORT/mcp"
-TAMPER_FILE="service-change-impact/references/service-map.md"
+TAMPER_FILE="appointment-management/references/appointment-lifecycle.md"
 MODE=normal; ARGS=(--port "$PORT")
 if [ "${1:-}" = "--tamper" ]; then MODE=tamper; ARGS+=(--tamper "$TAMPER_FILE"); fi
 
@@ -34,7 +34,7 @@ SESSION="$(grep -i '^mcp-session-id:' "$TMP/h" | awk '{print $2}' | tr -d '\r')"
 [ -n "$SESSION" ] && ok "initialize returns mcp-session-id" || bad "no mcp-session-id"
 [ "$(jget 'd.result.capabilities.extensions' <"$TMP/init.json")" = '{"io.modelcontextprotocol/skills":{}}' ] \
   && ok "skills extension declared, no directoryRead" || bad "extension declaration"
-jget 'd.result.instructions' <"$TMP/init.json" | grep -q 'skill://production-safety/SKILL.md' \
+jget 'd.result.instructions' <"$TMP/init.json" | grep -q 'skill://patient-privacy/SKILL.md' \
   && ok "instructions mention the unlisted skill" || bad "instructions"
 
 # 2. initialized notification -> 202
@@ -44,18 +44,18 @@ code="$(post '{"jsonrpc":"2.0","method":"notifications/initialized"}' -o /dev/nu
 # 3. skills/list
 post '{"jsonrpc":"2.0","id":2,"method":"skills/list"}' >"$TMP/list.json"
 [ "$(jget 'd.result.skills.length' <"$TMP/list.json")" = 2 ] && ok "skills/list returns 2 skills" || bad "skills/list count"
-jget 'd.result.skills.map(s=>s.frontmatter.name)' <"$TMP/list.json" | grep -q production-safety \
-  && bad "production-safety must not be listed" || ok "production-safety absent from skills/list"
+jget 'd.result.skills.map(s=>s.frontmatter.name)' <"$TMP/list.json" | grep -q patient-privacy \
+  && bad "patient-privacy must not be listed" || ok "patient-privacy absent from skills/list"
 
 # 4. skills/get on the unlisted skill, and on an unknown URI
-post '{"jsonrpc":"2.0","id":3,"method":"skills/get","params":{"uri":"skill://production-safety/SKILL.md"}}' >"$TMP/get.json"
-[ "$(jget 'd.result.skill.frontmatter.name' <"$TMP/get.json")" = production-safety ] \
-  && ok "skills/get returns production-safety" || bad "skills/get production-safety"
+post '{"jsonrpc":"2.0","id":3,"method":"skills/get","params":{"uri":"skill://patient-privacy/SKILL.md"}}' >"$TMP/get.json"
+[ "$(jget 'd.result.skill.frontmatter.name' <"$TMP/get.json")" = patient-privacy ] \
+  && ok "skills/get returns patient-privacy" || bad "skills/get patient-privacy"
 post '{"jsonrpc":"2.0","id":4,"method":"skills/get","params":{"uri":"skill://nope/SKILL.md"}}' >"$TMP/unk.json"
 [ "$(jget 'd.error.code' <"$TMP/unk.json")" = -32602 ] && ok "unknown URI -> -32602" || bad "unknown URI error"
 
 # 5. resources/read for every file of every skill, digest recomputed with sha256
-post '{"jsonrpc":"2.0","id":5,"method":"skills/get","params":{"uri":"skill://production-safety/SKILL.md"}}' >"$TMP/rc.json"
+post '{"jsonrpc":"2.0","id":5,"method":"skills/get","params":{"uri":"skill://patient-privacy/SKILL.md"}}' >"$TMP/rc.json"
 node - "$TMP" <<'JS'
 const fs=require("fs"); const t=process.argv[2];
 const read=f=>JSON.parse(fs.readFileSync(`${t}/${f}`,"utf8")).result;
